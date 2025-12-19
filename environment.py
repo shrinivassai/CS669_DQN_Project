@@ -588,7 +588,19 @@ class Env(object):
             if len(self.history) <= self.time_step:
                 return False
             for (row, aisle) in self.history[self.time_step]:
+                # Validate aisle and row values before processing
+                if aisle < 0 or aisle >= self.n_aisle:
+                    # Skip invalid aisle values that don't match current environment
+                    continue
+                if row < 1 or row >= self.n_row - 1:
+                    # Skip invalid row values
+                    continue
+                
                 col = 3*aisle+1
+                # Double-check column is valid (redundant but safe)
+                if col < 0 or col >= self.n_col:
+                    continue
+                    
                 self.prizes_col[row, col] += 1
                 self.prizes_aisle[row, aisle] += 1
                 self.orders_in_aisles[row][aisle].append(Order(self.time_step))
@@ -607,7 +619,7 @@ class Env(object):
             while k > 0:
                 row = random.randint(1, self.n_row-2)
                 aisle = random.randint(0, self.n_aisle-1)
-#                 aisle = random.choices(self.prize_aisle, weights = self.weights)[0]
+    #                 aisle = random.choices(self.prize_aisle, weights = self.weights)[0]
                 arrivals.append((row, aisle))
                 col = 3*aisle+1
                 self.prizes_col[row, col] += 1
@@ -616,6 +628,7 @@ class Env(object):
                 k -= 1
                 self.order_count += 1
                 if aisle == self.picker_aisle:
+                # ... rest of the existing code ...
                     if action == 3:
                         if row > self.picker_row:
                             change_of_prize_state = True
